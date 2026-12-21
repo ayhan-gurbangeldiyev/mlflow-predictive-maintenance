@@ -1,32 +1,35 @@
-# Predictive Maintenance — End-to-End ML Lifecycle on Azure ML + MLflow
+# Predictive Maintenance MLOps
+
+An end-to-end pipeline that predicts machine failure from sensor readings and monitors the model under simulated drift. MLflow tracks every run, Optuna tunes the model, Azure ML serves it, and Airflow runs the steps in order.
 
 ![MLflow](https://img.shields.io/badge/MLflow-0194E2?style=for-the-badge&logo=mlflow&logoColor=white)
 ![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-017CEE?style=for-the-badge&logo=apacheairflow&logoColor=white)
 ![Azure ML](https://img.shields.io/badge/Azure%20Machine%20Learning-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)
 ![Scikit--learn](https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
 
-**Course:** AIN-3009 Delivering AI Applications with MLOps
-**Term Project:** Development and Evaluation of a Machine Learning Lifecycle Management System using MLflow
+## Results
 
-This project manages the full ML lifecycle for an industrial **predictive
-maintenance** task: predicting machine failure from sensor readings. MLflow is
-used for experiment tracking, hyperparameter tuning, the model registry, and
-monitoring, with **Azure Machine Learning** acting as the remote MLflow tracking
-server, model registry, and **Managed Online Endpoint** for real-time serving.
+Test set results from the local validation run on the AI4I 2020 dataset, where about 3.4% of machines fail:
 
-## Assignment Coverage
+| Model | ROC-AUC | PR-AUC | F1 | Recall |
+|---|---|---|---|---|
+| Logistic Regression | 0.907 | 0.382 | 0.242 | 0.824 |
+| Random Forest | 0.963 | 0.775 | 0.600 | 0.441 |
+| Gradient Boosting | 0.970 | 0.801 | 0.756 | 0.662 |
+| **Optuna-tuned RF** | **0.970** (test) / 0.974 (CV) | 0.785 | 0.712 | 0.765 |
 
-| Requirement | How this project satisfies it |
-|---|---|
-| Domain and dataset | Industrial predictive maintenance with the AI4I 2020 sensor dataset |
-| Experiment tracking | MLflow logs parameters, metrics, artifacts, reports, and model files |
-| Model training | Logistic Regression, Random Forest, and Gradient Boosting baselines |
-| Hyperparameter tuning | Optuna tuning with 20 MLflow-tracked trials |
-| Model registry | `PredictiveMaintenanceModel` registered and promoted through lifecycle stages |
-| Deployment | Azure ML Managed Online Endpoint deployment scripts and evidence |
-| Monitoring | Simulated incoming batches with drift metrics logged back to MLflow |
-| Pipeline automation | Airflow DAG: validate → train → tune → register → monitor |
-| Report | Detailed methodology and results in `reports/project_report.md` |
+Accuracy is left out because a model that never predicts a failure would still be about 97% accurate.
+
+### What happens when the sensors drift
+
+![ROC-AUC falls from 0.95 to 0.74 across six batches while the predicted failure rate climbs from 5% to 32%](screenshots/16_fig_drift_monitoring_metrics.png)
+
+Six test batches are scored with increasing simulated drift. ROC-AUC falls from 0.95 to 0.74, and the predicted failure rate rises from 5% to 32% while the actual rate stays between 2% and 5%. A gap like that is the signal to retrain. The numbers are in [`reports/monitoring_metrics.csv`](reports/monitoring_metrics.csv).
+
+### Limitations
+
+- The registered model is chosen by its ROC-AUC on the test set, so that score is slightly optimistic. A separate validation split would fix this.
+- The drift is simulated by scaling and adding noise to the numeric sensors. It has not been tested on real production data.
 
 ## Why Azure ML
 
@@ -92,16 +95,14 @@ Monitoring (drift simulation → metrics logged back to Azure ML)
 
 ![Optuna tuning metrics](screenshots/13_fig_optuna_tuning_metrics.png)
 
-### Production monitoring and drift
-
-![Drift monitoring metrics](screenshots/16_fig_drift_monitoring_metrics.png)
+### Production monitoring
 
 ![MLflow monitoring run](screenshots/04_mlflow_monitoring_run.png)
 
 ## Project Structure
 
 ```text
-PRJ-AyhanGurbangeldiyev-2020053/
+ain-3009-mlflow-predictive-maintenance/
 ├── azure/
 │   ├── setup_workspace.sh      # Provision RG + workspace, write .env
 │   └── deploy_endpoint.py      # Deploy/delete managed online endpoint
@@ -167,19 +168,6 @@ PYTHONPATH=src python src/monitor_model.py --batches 6
 python azure/deploy_endpoint.py --delete
 ```
 
-## Results (local validation run)
-
-| Model | ROC-AUC | PR-AUC | F1 | Recall |
-|---|---|---|---|---|
-| Logistic Regression | 0.907 | 0.382 | 0.242 | 0.824 |
-| Random Forest | 0.963 | 0.775 | 0.600 | 0.441 |
-| Gradient Boosting | 0.970 | 0.801 | 0.756 | 0.662 |
-| **Optuna-tuned RF** | **0.970** (test) / 0.974 (CV) | 0.785 | 0.712 | 0.765 |
-
-Monitoring shows ROC-AUC degrading from ~0.91 to ~0.77 across six increasingly
-drifted batches, while the predicted failure rate inflates from 4% to 37% — the
-signal a retraining trigger would watch.
-
 ## Deployment Evidence
 
 Azure ML was used for the remote MLflow tracking server, registry, and managed
@@ -200,3 +188,19 @@ metric evidence in the `screenshots/` folder.
 Only the managed online endpoint bills (≈ a few US$ on `Standard_DS2_v2`).
 Always run `python azure/deploy_endpoint.py --delete` after the demo if the
 endpoint is no longer needed.
+
+## Course context
+
+Built as the term project for AIN-3009 Delivering AI Applications with MLOps at Bahçeşehir University.
+
+| Requirement | How this project satisfies it |
+|---|---|
+| Domain and dataset | Industrial predictive maintenance with the AI4I 2020 sensor dataset |
+| Experiment tracking | MLflow logs parameters, metrics, artifacts, reports, and model files |
+| Model training | Logistic Regression, Random Forest, and Gradient Boosting baselines |
+| Hyperparameter tuning | Optuna tuning with 20 MLflow-tracked trials |
+| Model registry | `PredictiveMaintenanceModel` registered and promoted through lifecycle stages |
+| Deployment | Azure ML Managed Online Endpoint deployment scripts and evidence |
+| Monitoring | Simulated incoming batches with drift metrics logged back to MLflow |
+| Pipeline automation | Airflow DAG: validate → train → tune → register → monitor |
+| Report | Detailed methodology and results in `reports/project_report.md` |
