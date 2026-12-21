@@ -1,7 +1,7 @@
 # Project Report — Predictive Maintenance ML Lifecycle on Azure ML + MLflow
 
 **Course:** AIN-3009 Delivering AI Applications with MLOps
-**Author:** Ayhan Gurbangeldiyev (2020053)
+**Author:** Ayhan Gurbangeldiyev
 **Repository:** end-to-end MLflow lifecycle managed through Azure Machine Learning
 
 ## 1. Problem and Domain
@@ -119,9 +119,9 @@ curve in Azure ML Studio.
 
 | Batch | ROC-AUC | F1 | Predicted failure rate |
 |---|---|---|---|
-| 0 | 0.914 | 0.640 | 4.2% |
-| 2 | 0.799 | 0.218 | 14.4% |
-| 5 | 0.766 | 0.092 | 36.9% |
+| 0 | 0.954 | 0.552 | 5.4% |
+| 2 | 0.792 | 0.082 | 12.6% |
+| 5 | 0.743 | 0.104 | 32.4% |
 
 As drift increases, ROC-AUC falls and the predicted failure rate inflates far
 above the true rate — precisely the signal that would trigger automated
