@@ -168,6 +168,17 @@ PYTHONPATH=src python src/monitor_model.py --batches 6
 python azure/deploy_endpoint.py --delete
 ```
 
+## Tests
+
+Offline tests check the data pipeline: dataset shape, removal of the leaky failure-mode columns, a stratified and reproducible split, and that the preprocessing pipeline fits. They need no Azure workspace or MLflow server:
+
+```bash
+pip install scikit-learn==1.5.2 pandas==2.2.3 numpy==1.26.4 python-dotenv==1.0.1 pytest
+pytest -q
+```
+
+GitHub Actions runs them on every push and pull request.
+
 ## Deployment Evidence
 
 Azure ML was used for the remote MLflow tracking server, registry, and managed
