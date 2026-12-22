@@ -191,10 +191,9 @@ online endpoint:
 - Registered model: `PredictiveMaintenanceModel`, version `1`
 - Managed endpoint: `predmaint-endpoint`, provisioning state `Succeeded`
 
-The endpoint credentials are kept only in the local ignored `.env` file. The
-submission package includes `.env.example`, not `.env`, so secrets are not
-submitted. The repository includes MLflow, Airflow, model registry, monitoring, and
-metric evidence in the `screenshots/` folder.
+The endpoint credentials stay in a local `.env` file that Git ignores. The
+repository includes `.env.example` as a template, plus MLflow, Airflow, model registry, monitoring, and
+metric screenshots in the `screenshots/` folder.
 
 ## Cost Note
 
@@ -202,18 +201,6 @@ Only the managed online endpoint bills (≈ a few US$ on `Standard_DS2_v2`).
 Always run `python azure/deploy_endpoint.py --delete` after the demo if the
 endpoint is no longer needed.
 
-## Course context
+## About this project
 
-Built as the term project for AIN-3009 Delivering AI Applications with MLOps at Bahçeşehir University.
-
-| Requirement | How this project satisfies it |
-|---|---|
-| Domain and dataset | Industrial predictive maintenance with the AI4I 2020 sensor dataset |
-| Experiment tracking | MLflow logs parameters, metrics, artifacts, reports, and model files |
-| Model training | Logistic Regression, Random Forest, and Gradient Boosting baselines |
-| Hyperparameter tuning | Optuna tuning with 20 MLflow-tracked trials |
-| Model registry | `PredictiveMaintenanceModel` registered and promoted through lifecycle stages |
-| Deployment | Azure ML Managed Online Endpoint deployment scripts and evidence |
-| Monitoring | Simulated incoming batches with drift metrics logged back to MLflow |
-| Pipeline automation | Airflow DAG: validate → train → tune → register → monitor |
-| Report | Detailed methodology and results in `reports/project_report.md` |
+It began as my term project at Bahçeşehir University. The full method and results are in [`reports/project_report.md`](reports/project_report.md).
