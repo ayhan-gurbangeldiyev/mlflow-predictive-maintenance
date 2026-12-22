@@ -7,6 +7,8 @@ An end-to-end pipeline that predicts machine failure from sensor readings and mo
 ![Azure ML](https://img.shields.io/badge/Azure%20Machine%20Learning-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)
 ![Scikit--learn](https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
 
+**[See how it works](https://ayhan-gurbangeldiyev.github.io/predictive-maintenance/)**: the architecture, and a slider that shows what drift does to the model.
+
 ## Results
 
 Test set results from the local validation run on the AI4I 2020 dataset, where about 3.4% of machines fail:
@@ -102,7 +104,7 @@ Monitoring (drift simulation → metrics logged back to Azure ML)
 ## Project Structure
 
 ```text
-ain-3009-mlflow-predictive-maintenance/
+mlflow-predictive-maintenance/
 ├── azure/
 │   ├── setup_workspace.sh      # Provision RG + workspace, write .env
 │   └── deploy_endpoint.py      # Deploy/delete managed online endpoint

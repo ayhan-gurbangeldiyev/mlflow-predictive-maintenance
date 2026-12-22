@@ -11,7 +11,7 @@ Deployment:
     DAGS_FOLDER here). Set the two environment variables below so the tasks use
     the project's virtualenv and root:
 
-        PROJECT_HOME=/path/to/ain-3009-mlflow-predictive-maintenance
+        PROJECT_HOME=/path/to/mlflow-predictive-maintenance
         VENV_PYTHON=$PROJECT_HOME/.venv/bin/python
 
 Trigger it manually from the Airflow UI or with `airflow dags trigger`.
